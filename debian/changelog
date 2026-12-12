@@ -1,5 +1,6 @@
 nanoeigenpy (0.5.0-1debian1) unstable; urgency=medium
 
   * Add Debian packaging for the nanobind Python bindings.
+  * Use the local nanobind checkout when available.
 
- -- Simple Robotics developers <contact@simple-robotics.org>  Sat, 12 Dec 2026 09:42:00 +0000
+ -- Arnaud TANGUY <arn.tanguy+ppa@gmail.com>  Sat, 12 Dec 2026 09:42:00 +0000

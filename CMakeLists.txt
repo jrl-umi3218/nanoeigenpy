@@ -106,15 +106,24 @@ if(WIN32)
   string(REPLACE "\\" "/" Python_SITELIB "${Python_SITELIB}")
 endif()
 
-# Detect the installed nanobind package and import it into CMake
-execute_process(
-  COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
-  OUTPUT_STRIP_TRAILING_WHITESPACE
-  OUTPUT_VARIABLE nanobind_ROOT
-)
-find_package(nanobind 2.5.0 CONFIG)
-if(NOT nanobind_FOUND)
-  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/ext/nanobind)
+# Prefer the nanobind submodule when it is initialized.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ext/nanobind/CMakeLists.txt")
+  message(STATUS "nanobind: using local checkout in ext/nanobind")
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/ext/nanobind")
+else()
+  # Detect the installed nanobind package and import it into CMake
+  execute_process(
+    COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    OUTPUT_VARIABLE nanobind_ROOT
+  )
+  find_package(nanobind 2.5.0 CONFIG)
+  if(NOT nanobind_FOUND)
+    message(
+      FATAL_ERROR
+      "nanobind not found. Initialize ext/nanobind or install nanobind >= 2.5.0."
+    )
+  endif()
 endif()
 
 # Setup main targets
