@@ -100,7 +100,15 @@ endif(APPLE)
 # Find dependencies
 ADD_PROJECT_DEPENDENCY(Eigen3 REQUIRED PKG_CONFIG_REQUIRES "eigen3 >= 3.3.1")
 
+# Preserve an explicitly configured install path across FindPython's
+# initialization of Python_SITELIB.
+if(DEFINED Python_SITELIB)
+  set(_nanoeigenpy_python_sitelib "${Python_SITELIB}")
+endif()
 find_package(Python REQUIRED COMPONENTS Interpreter Development)
+if(DEFINED _nanoeigenpy_python_sitelib)
+  set(Python_SITELIB "${_nanoeigenpy_python_sitelib}")
+endif()
 # On Windows Python_SITELIB contains \ that can create installation issues
 if(WIN32)
   string(REPLACE "\\" "/" Python_SITELIB "${Python_SITELIB}")
@@ -119,10 +127,20 @@ else()
   )
   find_package(nanobind 2.5.0 CONFIG)
   if(NOT nanobind_FOUND)
+    set(nanobind_GIT_REPOSITORY "https://github.com/wjakob/nanobind")
+    set(nanobind_GIT_TAG "v2.10.2")
     message(
-      FATAL_ERROR
-      "nanobind not found. Initialize ext/nanobind or install nanobind >= 2.5.0."
+      STATUS
+      "nanobind: fallback to FetchContent from ${nanobind_GIT_REPOSITORY} (tag: ${nanobind_GIT_TAG})"
     )
+    include(FetchContent)
+    FetchContent_Declare(
+      nanobind
+      GIT_REPOSITORY ${nanobind_GIT_REPOSITORY}
+      GIT_TAG ${nanobind_GIT_TAG}
+      GIT_SHALLOW TRUE
+    )
+    FetchContent_MakeAvailable(nanobind)
   endif()
 endif()
 
